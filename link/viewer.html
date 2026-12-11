@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에셋 보기 · LETHE IDE</title>
+<style>
+:root{--bg:#121014;--panel:#18151b;--panel2:#1f1b23;--line:#2c2731;--line2:#3a3340;--text:#e6e1e8;--dim:#8d8593;--faint:#5e5763;--acc:#b794ff;--acc2:#2a2236;--bad:#ff7a8a;--ok:#8fd6a8}
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 "Pretendard","Noto Sans KR",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,"JetBrains Mono",monospace;font-size:12px}
+
+header{height:42px;display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--panel)}
+header .brand{display:flex;align-items:center;padding:0 14px;font-weight:700;letter-spacing:.06em;border-right:1px solid var(--line)}
+header .brand i{font-style:normal;color:var(--acc);margin-right:8px}
+.tabs{display:flex}
+.tabs button{background:none;border:0;border-right:1px solid var(--line);color:var(--dim);padding:0 16px;cursor:pointer;position:relative}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--text);background:var(--bg)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc)}
+.rep{margin-left:auto;display:flex;align-items:center;padding:0 14px;color:var(--dim);border-left:1px solid var(--line);font-size:12px;cursor:help}
+.rep:empty{display:none}
+.rep:not(:empty)+#st{margin-left:0}
+.rep .err{margin-left:6px}
+#st{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--dim);border-left:1px solid var(--line)}
+#st::before{content:"";width:8px;height:8px;background:var(--faint)}
+#st.on::before{background:var(--ok)}
+#st.off{color:var(--bad)}
+#st.off::before{background:var(--bad)}
+header select.lang{background:var(--panel);border:0;border-left:1px solid var(--line);color:var(--dim);padding:0 10px;cursor:pointer}
+header select.lang:hover,header select.lang:focus{color:var(--text);background:var(--panel2)}
+
+main{display:grid;grid-template-columns:minmax(360px,44%) 1fr;height:calc(100% - 42px)}
+#left{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;background:var(--panel)}
+.bar{display:flex;gap:6px;padding:10px 10px 8px}
+input,select{background:#0d0b0f;border:1px solid var(--line);padding:6px 8px;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+#q{flex:1}
+.b{background:var(--panel2);border:1px solid var(--line);padding:6px 10px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+a.b{color:inherit}
+.b:hover{border-color:var(--acc)}
+.b.on{border-color:var(--acc);background:var(--acc2)}
+.b.main{background:var(--acc);color:#140f1a;border-color:var(--acc);font-weight:600}
+.seg{display:inline-flex}
+.seg .b+.b{border-left:0}
+.quick{display:flex;flex-wrap:wrap;gap:0;padding:0 10px 8px}
+.quick span{color:var(--faint);padding:3px 8px 3px 0}
+.quick button{background:none;border:1px solid var(--line);margin:0 -1px -1px 0;color:var(--dim);padding:3px 8px;cursor:pointer;font-size:12px}
+.quick button:hover{color:var(--text);border-color:var(--acc);position:relative}
+#crumb{display:none;padding:6px 10px;border-top:1px solid var(--line);gap:8px;align-items:center}
+#crumb a{color:var(--acc);cursor:pointer}
+#count{padding:5px 10px;color:var(--dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;min-height:28px}
+#count .found{color:var(--acc)}
+#list{overflow:auto;flex:1;background:var(--bg);outline:none}
+
+.grp{position:sticky;top:0;z-index:1;padding:5px 10px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--acc);font-size:12px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 10px;border-bottom:1px solid #1c191f;cursor:pointer}
+.row:hover{background:#1b1820}
+.row.on{background:var(--acc2);box-shadow:inset 3px 0 var(--acc)}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .d{grid-column:1;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.tag{grid-row:1/3;grid-column:2;align-self:center;border:1px solid var(--line2);color:var(--dim);font-size:11px;padding:1px 6px}
+
+#list.grid .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.tile{background:var(--bg);cursor:pointer;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tile .pv{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#1a171d 0 25%,#141216 0 50%) 0 0/14px 14px;overflow:hidden}
+.tile .pv img{max-width:92%;max-height:92%;object-fit:contain}
+.tile .pv em{font-style:normal;color:var(--faint);font-size:11px;text-align:center;padding:6px}
+.tile .cap{padding:4px 6px;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-top:1px solid #1c191f}
+.tile:hover .cap{color:var(--text)}
+.tile.on{outline:2px solid var(--acc);outline-offset:-2px;position:relative}
+.tile.on .cap{color:var(--text);background:var(--acc2)}
+.more{display:block;width:100%;padding:10px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--acc);cursor:pointer}
+.more:hover{background:var(--panel2)}
+
+#right{overflow:auto;min-height:0;display:flex;flex-direction:column}
+.head{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.head .lbl{color:var(--acc);font-size:12px;margin-bottom:2px}
+.head h2{margin:0;font-size:17px;word-break:break-all}
+.head .path{color:var(--dim);word-break:break-all;margin-top:2px;display:flex;gap:8px;align-items:baseline}
+.head .path button{background:none;border:1px solid var(--line);color:var(--acc);cursor:pointer;padding:1px 7px;font:12px "Pretendard","Noto Sans KR",system-ui,sans-serif;white-space:nowrap}
+.head .path button:hover{border-color:var(--acc)}
+.tool{display:flex;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.tool .grow{flex:1}
+.tool .note{color:var(--faint);font-size:12px}
+.stage{height:min(62vh,680px);flex:none;display:flex;overflow:auto;padding:18px}
+.stage.chk{background:repeating-conic-gradient(#1c1a1f 0 25%,#141216 0 50%) 0 0/16px 16px}
+.stage.dark{background:#000}
+.stage.light{background:#e9e6ec}
+.stage img{margin:auto;display:block}
+.stage.fit img{width:100%;height:100%;object-fit:contain}
+.stage.px img{image-rendering:pixelated}
+.info{display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}
+.info dt,.info dd{margin:0;padding:6px 18px;border-bottom:1px solid var(--line)}
+.info dt{color:var(--dim);background:var(--panel);border-right:1px solid var(--line)}
+.info dd{word-break:break-all}
+.box{margin:14px 18px;border:1px solid var(--line)}
+.box>.t{padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-weight:600}
+.box>.c{padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.box .note{flex-basis:100%;color:var(--faint);font-size:12px}
+.box .note.ok{color:var(--ok)}
+pre{margin:0;padding:12px;overflow:auto;max-height:60vh;white-space:pre;font:12px/1.45 ui-monospace,monospace;background:#0d0b0f}
+.box audio{width:100%;max-width:520px;height:34px}
+.box .meta{color:var(--dim);font-size:12px}
+.comps .c{display:block;padding:0}
+.comps .flt{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.comps .flt input{flex:1}
+.comp{border-bottom:1px solid var(--line)}
+.comp>summary{list-style:none;cursor:pointer;padding:6px 12px;display:flex;gap:10px;align-items:baseline}
+.comp>summary::-webkit-details-marker{display:none}
+.comp>summary::before{content:"+";color:var(--faint);width:10px;font-family:ui-monospace,monospace}
+.comp[open]>summary::before{content:"-"}
+.comp>summary:hover{background:var(--panel2)}
+.comp .ty{color:var(--acc);font-weight:600}
+.comp .pa{color:var(--faint);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comp table{width:100%;border-collapse:collapse;font-size:12px}
+.comp td{padding:3px 12px;border-top:1px solid #1c191f;vertical-align:top;word-break:break-all}
+.comp td.fn{width:28%;color:var(--text);font-family:ui-monospace,monospace}
+.comp td.ft{width:16%;color:var(--faint)}
+.comp td.fv{color:var(--dim);font-family:ui-monospace,monospace}
+mark{background:var(--acc2);color:var(--text)}
+.comp td.ed{cursor:text}
+.comp td.ed:hover{background:var(--panel2);color:var(--text)}
+.comp td.changed{color:var(--ok)}
+.comp td input{padding:2px 4px;font:12px ui-monospace,monospace}
+.sps{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));border-top:1px solid var(--line)}
+.sp{cursor:pointer;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.sp .pv{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#1a171d 0 25%,#141216 0 50%) 0 0/12px 12px}
+.sp .pv img{max-width:90%;max-height:90%;object-fit:contain}
+.sp .cap{padding:3px 6px;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp:hover .cap{color:var(--text)}
+.sp.on{outline:2px solid var(--acc);outline-offset:-2px}
+.sp.on .cap{background:var(--acc2);color:var(--text)}
+.err{color:var(--bad)}
+.empty{color:var(--dim);padding:28px 18px;line-height:1.7}
+.empty b{color:var(--text)}
+.empty kbd{border:1px solid var(--line2);padding:0 5px;font:11px ui-monospace,monospace;color:var(--text)}
+.busy{padding:28px 18px;color:var(--dim)}
+.busy::after{content:"";display:block;margin-top:12px;height:2px;width:120px;background:linear-gradient(90deg,var(--acc) 0 30%,transparent 0) 0 0/240px 2px;animation:run 1s linear infinite}
+@keyframes run{to{background-position:240px 0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i>■</i><span data-t>에셋 보기</span></div>
+  <div class="tabs"><button id="tKeys" class="on" data-t>게임 주소록</button><button id="tBundles" data-t>열린 번들</button><button id="tFiles" data-t data-ta title="게임 없이 번들 파일을 직접 열어요">번들 파일</button></div>
+  <span id="rep" class="rep"></span><span id="st" data-t>확인 중</span><select id="lang" class="lang" title="Language"></select>
+</header>
+<main>
+  <section id="left">
+    <div id="keysBar">
+      <div class="bar">
+        <input id="q" data-ta placeholder="이름이나 파일로 찾기 — 이상 LCB · 출혈 · skillicon 1091" autocomplete="off" spellcheck="false">
+        <select id="t" data-ta title="형식"><option value="" data-t>모든 형식</option></select>
+        <span class="seg"><button class="b" id="vList" data-t data-ta title="목록으로 보기">목록</button><button class="b" id="vGrid" data-t data-ta title="그림으로 보기">그림</button></span>
+        <button class="b" id="refresh" data-t data-ta title="게임 주소록 파일을 다시 읽어요 (게임 업데이트 뒤)">다시 읽기</button>
+      </div>
+      <div class="quick"><span data-t>바로가기</span>
+        <button data-q="sd_personality/" data-t>인격 SD</button>
+        <button data-q="skillicon/ .png" data-t>스킬 아이콘</button>
+        <button data-q="unit_portrait/" data-t>초상화</button>
+        <button data-q="resources_moved/buf/" data-t>버프 아이콘</button>
+        <button data-q="skillviewego" data-t>E.G.O 연출</button>
+        <button data-q="story_standingmodel/" data-t>이야기 스탠딩</button>
+      </div>
+    </div>
+    <div id="filesBar" style="display:none">
+      <div class="bar"><input id="fq" data-ta placeholder="이름으로 거르기" autocomplete="off" spellcheck="false"><label class="b" style="gap:6px"><input type="checkbox" id="fhave" checked style="margin:0"><span data-t>이 컴에 있는 것만</span></label></div>
+      <div class="bar" style="padding-top:0"><input id="fpath" data-ta placeholder="아무 번들 파일 경로 (예: D:\\mods\\x.bundle)" spellcheck="false"><button class="b" id="fopen" data-t>파일 열기</button></div>
+    </div>
+    <div id="crumb"><a id="back" data-t>열린 번들</a><span class="faint">›</span><span id="crumbName" class="mono"></span></div>
+    <div id="count"></div>
+    <div id="list" tabindex="0"><div class="busy" data-t>주소록을 읽는 중</div></div>
+  </section>
+  <section id="right"></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const api = (p, o) => fetch(p, o).then(r => r.json());
+const post = (p, b) => api(p, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+// ---------- 번역 (사이트 web/src/i18n.ts 와 같은 방식: 한국어 원문이 키, 사전은 연결 프로그램의 locale.json) ----------
+// 언어: 주소의 ?lang= → localStorage["ab.lang"] → 브라우저 언어. ko 면 번역하지 않는다.
+const LANGS = [["ko", "한국어"], ["en", "English"], ["ja", "日本語"], ["zh", "中文"], ["es", "Español"], ["ru", "Русский"]];
+const LANG = (() => {
+  const ok = l => !!l && LANGS.some(x => x[0] === l);
+  const u = new URLSearchParams(location.search).get("lang");
+  if (ok(u)) return u;
+  try { const v = localStorage.getItem("ab.lang"); if (ok(v)) return v; } catch { /* 저장소 막힘 */ }
+  for (const l of navigator.languages || [navigator.language]) { const c = String(l || "").slice(0, 2).toLowerCase(); if (ok(c)) return c; }
+  return "en";
+})();
+document.documentElement.lang = LANG;
+let dict = {};
+const VERB = /%%|%[-+ #0-9.]*[sdvqfx]/g, patterns = [], pieces = [];
+function T(ko, ...args) {
+  const s = dict[ko] || ko;
+  return args.length ? s.replace(/\{(\d+)\}/g, (m, i) => (+i < args.length ? String(args[+i]) : m)) : s;
+}
+// 연결 프로그램(Go fmt %s %d %v)·게임 플러그인(C# 보간 → %v)이 보낸 한국어 문장
+function TS(msg) {
+  if (LANG === "ko" || !msg || !/[가-힣]/.test(msg)) return msg;
+  if (dict[msg]) return dict[msg];
+  for (const p of patterns) {
+    const m = msg.match(p.re);
+    if (!m) continue;
+    let i = 1;
+    return p.to.replace(VERB, v => (v === "%%" ? "%" : TS(m[i++] ?? "")));
+  }
+  let out = msg;
+  for (const [ko, to] of pieces) if (out.includes(ko)) out = out.split(ko).join(to);
+  return out;
+}
+async function loadLocale() {
+  if (LANG === "ko") return;
+  try { dict = await api("locale.json?" + new URLSearchParams({l: LANG})); } catch { dict = {}; }
+  for (const [ko, to] of Object.entries(dict)) {
+    if (!to) continue;
+    if (/%[-+ #0-9.]*[sdvqfx]/.test(ko)) {
+      const verbs = ko.match(VERB) || [];
+      let i = 0;
+      // 빈 값(C# 의 {(조건 ? "" : …)})도 맞게 *? 로 잡는다
+      const re = ko.split(VERB).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\u0000").replace(/\u0000/g, () => (verbs[i++] === "%%" ? "%" : "([\\s\\S]*?)"));
+      patterns.push({re: new RegExp("^" + re + "$"), to});
+    } else if (/[가-힣]/.test(ko) && ko.length >= 4) pieces.push([ko, to]);
+  }
+  pieces.sort((a, b) => b[0].length - a[0].length);
+}
+// 정적 화면: data-t 는 글자, data-ta 는 title·placeholder
+function applyStatic() {
+  document.title = T("에셋 보기") + " · LETHE IDE";
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.textContent.trim()); });
+  document.querySelectorAll("[data-ta]").forEach(el => { for (const a of ["title", "placeholder"]) if (el.hasAttribute(a)) el.setAttribute(a, T(el.getAttribute(a))); });
+  const ls = $("#lang");
+  ls.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+  ls.value = LANG;
+  ls.onchange = () => {
+    try { localStorage.setItem("ab.lang", ls.value); } catch { /* 저장소 막힘 */ }
+    const u = new URL(location.href); u.searchParams.set("lang", ls.value); location.replace(u);
+  };
+}
+const intro = () => `<div class="empty">
+    <b>${T("왼쪽에서 하나 고르면 여기에 열려요.")}</b><br>
+    ${T("목록은 게임이 꺼져 있어도 보이지만, 열어 보기와 그림 미리보기는 게임 안에서 하니 게임을 켜 두세요. 압축 그림(DXT·BC7 등)도 게임이 풀어 줘요.")}<br><br>
+    ${T("한국어 이름으로 찾으면 그 인격·적·버프의 ID 가 든 에셋을 모아 보여 줘요. 배경·이야기 CG 처럼 ID 로 안 이어지는 것은 영어 파일 이름으로 찾아 주세요.")}<br><br>
+    <kbd>/</kbd> ${T("검색칸")} · <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ${T("옮기기")} · <kbd>G</kbd> ${T("목록/그림 바꾸기")}<br><br>
+    ${T("여기서 보는 원작 자료는 이 컴 밖으로 나가지 않아요. 꺼내기도 내 게임 모드 폴더에만 들어가고 사이트엔 올라가지 않습니다.")}
+  </div>`;
+const short = t => t ? t.replace(/^UnityEngine\./, "").replace(/^.*\./, "") : T("열어 봐야 앎");
+// "적 · 베스파" — 앞의 종류만 번역 (이름은 게임 데이터 그대로)
+const lbl = s => { const i = (s || "").indexOf(" · "); return i > 0 ? T(s.slice(0, i)) + s.slice(i) : s || ""; };
+const base = k => k.slice(k.lastIndexOf("/") + 1);
+const dir = k => k.lastIndexOf("/") > 0 ? k.slice(0, k.lastIndexOf("/")) : "";
+const isImg = it => /Sprite|Texture|GameObject/.test(it.t || "") || /\.(png|jpe?g|tga|psd|prefab)$/i.test(it.k);
+
+let mode = "keys", view = localStorage.getItem("ab.view") || "grid", game = false, mods = null;
+let items = [], cur = -1, total = 0, lastQ = "", openTok = 0;
+
+// ---------- 상태 ----------
+async function status() {
+  try {
+    const s = await api("status");
+    const was = game; game = s.game;
+    $("#st").textContent = s.game ? T("게임 켜짐") : T("게임 꺼짐 — 열어 보려면 켜 주세요");
+    $("#st").className = s.game ? "on" : "off";
+    if (game && !was) thumbs.retry();
+    const it = s.replace?.items || [];
+    const bad = it.filter(x => !x.ok);
+    $("#rep").innerHTML = it.length ? esc(T("바꿔치기 {0}/{1}", it.length - bad.length, it.length)) + (bad.length ? `<span class="err">${esc(T("실패 {0}", bad.length))}</span>` : "") : "";
+    $("#rep").title = it.map(x => `${x.ok ? T("됨") : T("안 됨")}  ${x.mod}/${x.key}  ${x.msg === "ok" ? "" : TS(x.msg)}`).join("\n");
+  } catch { $("#st").textContent = T("연결 프로그램이 꺼졌어요"); $("#st").className = "off"; game = false; }
+}
+
+// ---------- 그림 미리보기 (게임에 한 번에 둘까지만 부탁) ----------
+const thumbs = {
+  q: [], busy: 0, failed: new Set(),
+  obs: new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target;
+    if (e.isIntersecting) { if (!el.dataset.q) { el.dataset.q = 1; thumbs.q.push(el); thumbs.pump(); } }
+    else if (el.dataset.q && !el.dataset.go) { delete el.dataset.q; thumbs.q = thumbs.q.filter(x => x !== el); }
+  }), {root: null, rootMargin: "200px"}),
+  watch(el) { this.obs.observe(el); },
+  reset() { this.q = []; this.obs.disconnect(); },
+  retry() { for (const el of this.failed) { delete el.dataset.q; delete el.dataset.go; if (el.isConnected) this.watch(el); } this.failed.clear(); },
+  async pump() {
+    while (this.busy < 2 && this.q.length) {
+      const el = this.q.shift();
+      if (!el.isConnected) continue;
+      el.dataset.go = 1; this.busy++;
+      const pv = el.querySelector(".pv");
+      fetch(`thumb?${new URLSearchParams({k: el.dataset.k, t: el.dataset.t})}`).then(async r => {
+        if (r.status === 200) { const u = URL.createObjectURL(await r.blob()); pv.innerHTML = `<img alt="" src="${u}">`; }
+        else if (r.status === 204) pv.innerHTML = `<em>${T("그림 없음")}</em>`;
+        else { pv.innerHTML = `<em>${game ? T("못 열었어요") : T("게임을 켜면 보여요")}</em>`; this.failed.add(el); }
+      }).catch(() => { this.failed.add(el); }).finally(() => { this.busy--; this.pump(); });
+    }
+  },
+};
+
+// ---------- 찾기 ----------
+let timer;
+function search(refresh) {
+  clearTimeout(timer);
+  timer = setTimeout(() => load(0, refresh), refresh ? 0 : 220);
+}
+async function load(off, refresh) {
+  if (off === 0) $("#count").textContent = refresh ? T("주소록을 다시 읽는 중…") : T("찾는 중…");
+  const u = new URLSearchParams({q: $("#q").value, t: $("#t").value, o: off});
+  if (refresh) u.set("refresh", "1");
+  const r = await api("keys?" + u);
+  if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; return; }
+  const sel = $("#t").value;
+  const ts = Object.entries(r.types).sort((a, b) => b[1] - a[1]);
+  $("#t").innerHTML = `<option value="">${esc(T("모든 형식"))}</option>` + ts.map(([t, n]) => `<option value="${esc(t || "-")}">${esc(short(t))} (${n})</option>`).join("");
+  $("#t").value = sel;
+  total = r.total;
+  let c = T("{0}개 · 전체 {1}개", `<b>${r.total.toLocaleString()}</b>`, r.all.toLocaleString());
+  if (r.warn) c += ` · <span class="err">${esc(TS(r.warn))}</span>`;
+  else if (r.found) c += r.found.length ? ` · <span class="found">${esc(r.found.slice(0, 4).map(lbl).join(", "))}${r.found.length > 4 ? " " + esc(T("외 {0}개", r.found.length - 4)) : ""}</span>` : ` · <span class="err">${esc(T("그런 이름이 없어요"))}</span>`;
+  $("#count").innerHTML = c;
+  if (off === 0) { items = []; cur = -1; }
+  items.push(...r.items);
+  render(off);
+}
+
+function render(from) {
+  const L = $("#list");
+  L.className = view === "grid" ? "grid" : "";
+  if (from === 0) { thumbs.reset(); L.innerHTML = ""; L.scrollTop = 0; }
+  L.querySelector(".more")?.remove();
+  if (!items.length) { L.innerHTML = `<div class="empty">${T("찾은 게 없어요.")}</div>`; return; }
+  let box = L.lastElementChild?.classList.contains("tiles") ? L.lastElementChild : null;
+  let lastLbl = from > 0 ? items[from - 1].label : undefined;
+  for (let i = from; i < items.length; i++) {
+    const it = items[i];
+    if (it.label && it.label !== lastLbl) {
+      const g = document.createElement("div"); g.className = "grp"; g.textContent = lbl(it.label); L.append(g); box = null;
+    }
+    lastLbl = it.label;
+    let el;
+    if (view === "grid") {
+      if (!box) { box = document.createElement("div"); box.className = "tiles"; L.append(box); }
+      el = document.createElement("div");
+      el.className = "tile";
+      el.innerHTML = `<div class="pv">${isImg(it) ? "" : `<em>${esc(short(it.t))}<br>${esc(base(it.k).replace(/^.*\./, "."))}</em>`}</div><div class="cap">${esc(base(it.k))}</div>`;
+      el.title = it.k;
+      if (isImg(it)) { el.dataset.k = it.k; el.dataset.t = it.t || ""; thumbs.watch(el); }
+      box.append(el);
+    } else {
+      el = document.createElement("div");
+      el.className = "row";
+      el.innerHTML = `<span class="n">${esc(base(it.k))}</span><span class="tag">${esc(short(it.t))}</span><span class="d mono">${esc(dir(it.k)) || "&nbsp;"}</span>`;
+      el.title = it.k + (it.id && it.id !== it.k ? "\n" + it.id : "");
+      L.append(el);
+      box = null;
+    }
+    el.dataset.i = i;
+    el.onclick = () => select(i);
+  }
+  if (items.length < total) {
+    const m = document.createElement("button");
+    m.className = "more";
+    m.textContent = T("더 보기 (남은 {0}개)", (total - items.length).toLocaleString());
+    m.onclick = () => load(items.length);
+    L.append(m);
+  }
+  if (cur >= 0) mark(cur);
+}
+
+function mark(i) {
+  document.querySelectorAll("#list .on").forEach(x => x.classList.remove("on"));
+  const el = document.querySelector(`#list [data-i="${i}"]`);
+  if (el) { el.classList.add("on"); el.scrollIntoView({block: "nearest"}); }
+}
+let openTimer;
+function select(i, later) {
+  if (i < 0 || i >= items.length) return;
+  cur = i; mark(i);
+  clearTimeout(openTimer);
+  const it = items[i];
+  const go = () => openReq({op: "load", key: it.k, type: it.t}, it.k, it.label);
+  later ? (openTimer = setTimeout(go, 250)) : go();
+}
+
+// ---------- 열린 번들 ----------
+let bundleName = null;
+async function bundles() {
+  bundleName = null;
+  $("#crumb").style.display = "none";
+  $("#list").className = "";
+  $("#count").textContent = T("게임에 물어보는 중…");
+  const r = await post("req", {op: "bundles"});
+  if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; $("#list").innerHTML = ""; return; }
+  const bs = r.bundles.sort((a, b) => a.name.localeCompare(b.name));
+  $("#count").textContent = T("지금 열려 있는 번들 {0}개 — 게임이 쓰는 만큼만 열려 있어요", bs.length);
+  $("#list").innerHTML = bs.length ? "" : `<div class="empty">${T("지금 열린 번들이 없어요. 로비나 전투에 들어가면 게임이 번들을 열어요.")}</div>`;
+  items = []; cur = -1;
+  for (const b of bs) {
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `<span class="n mono">${esc(b.name)}</span><span class="tag">${esc(T("에셋 {0}", b.assets))}</span><span class="d">&nbsp;</span>`;
+    d.onclick = () => openBundle(b.name);
+    $("#list").append(d);
+  }
+}
+async function openBundle(name) {
+  $("#count").textContent = T("번들 여는 중…");
+  const r = await post("req", {op: "bundle", name});
+  if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; return; }
+  bundleName = name;
+  $("#crumb").style.display = "flex";
+  $("#crumbName").textContent = name;
+  $("#count").textContent = T("에셋 {0}개", r.assets.length);
+  $("#list").innerHTML = "";
+  items = r.assets.map(a => ({k: a, t: "", bundle: name})); cur = -1;
+  items.forEach((it, i) => {
+    const d = document.createElement("div");
+    d.className = "row";
+    d.dataset.i = i;
+    d.innerHTML = `<span class="n">${esc(base(it.k))}</span><span class="d mono">${esc(dir(it.k)) || "&nbsp;"}</span>`;
+    d.onclick = () => selectBundle(i);
+    $("#list").append(d);
+  });
+}
+function selectBundle(i, later) {
+  if (i < 0 || i >= items.length) return;
+  cur = i; mark(i);
+  clearTimeout(openTimer);
+  const it = items[i];
+  const go = () => openReq({op: "bundleAsset", name: it.bundle, asset: it.k}, it.k);
+  later ? (openTimer = setTimeout(go, 250)) : go();
+}
+
+// ---------- 번들 파일 (게임 없이) ----------
+let fileList = null, fileObjs = null, fileBundle = null;
+const kb = n => n > 1 << 20 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB";
+async function files() {
+  fileBundle = null; fileObjs = null;
+  $("#crumb").style.display = "none";
+  $("#list").className = "";
+  if (!fileList) {
+    $("#count").textContent = T("번들 파일 목록을 읽는 중…");
+    const r = await api("obundles");
+    if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; return; }
+    fileList = r.bundles || [];
+    if (r.warn) $("#count").innerHTML = `<span class="err">${esc(TS(r.warn))}</span>`;
+  }
+  drawFiles();
+}
+function drawFiles() {
+  const w = $("#fq").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const L = $("#list");
+  if (!fileBundle) {
+    const bs = fileList.filter(b => (!$("#fhave").checked || b.have) && w.every(x => b.name.toLowerCase().includes(x)));
+    $("#count").textContent = T("번들 {0}개 · 전체 {1}개 — 게임이 꺼져 있어도 열려요", bs.length.toLocaleString(), fileList.length.toLocaleString());
+    items = bs.map(b => ({k: b.name, b})); cur = -1;
+    L.innerHTML = "";
+    bs.slice(0, 1500).forEach((b, i) => {
+      const d = document.createElement("div");
+      d.className = "row"; d.dataset.i = i;
+      if (!b.have) d.style.opacity = .45;
+      d.innerHTML = `<span class="n mono">${esc(b.name)}</span><span class="tag">${b.have ? kb(b.size) : esc(T("없음"))}</span><span class="d">${b.assets ? esc(T("주소록 {0}개", b.assets)) : "&nbsp;"}</span>`;
+      d.title = b.have ? "" : T("이 컴에 아직 내려받지 않은 번들이에요 — 게임에서 한 번 보면 생겨요");
+      d.onclick = () => openFile(b.id, b.name);
+      L.append(d);
+    });
+    if (bs.length > 1500) L.insertAdjacentHTML("beforeend", `<div class="empty">${T("앞 {0}개만 보여요 — 이름으로 걸러 주세요", 1500)}</div>`);
+    return;
+  }
+  const os = fileObjs.filter(o => w.every(x => `${o.path} ${o.name} ${o.type}`.toLowerCase().includes(x)));
+  $("#count").textContent = T("객체 {0}개 · 전체 {1}개", os.length.toLocaleString(), fileObjs.length.toLocaleString());
+  items = os.map(o => ({k: o.path || o.name || o.pid, o})); cur = -1;
+  L.innerHTML = "";
+  os.slice(0, 3000).forEach((o, i) => {
+    const d = document.createElement("div");
+    d.className = "row"; d.dataset.i = i;
+    const title = o.path ? base(o.path) : (o.name || T("(이름 없음 #{0})", o.pid));
+    d.innerHTML = `<span class="n">${esc(title)}</span><span class="tag">${esc(o.type)}</span><span class="d mono">${esc(o.path ? dir(o.path) : "#" + o.pid)}</span>`;
+    d.onclick = () => selectObj(i);
+    L.append(d);
+  });
+  if (os.length > 3000) L.insertAdjacentHTML("beforeend", `<div class="empty">${T("앞 {0}개만 보여요 — 이름으로 걸러 주세요", 3000)}</div>`);
+}
+async function openFile(id, name) {
+  $("#count").textContent = T("번들 여는 중…");
+  const r = await api("obundle?" + new URLSearchParams({id}));
+  if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; return; }
+  fileBundle = {id, name: r.name || name};
+  fileObjs = r.objects || [];
+  $("#crumb").style.display = "flex";
+  $("#back").textContent = T("번들 파일");
+  $("#crumbName").textContent = fileBundle.name;
+  $("#fq").value = "";
+  drawFiles();
+  if (r.warn) $("#count").innerHTML += ` · <span class="err">${esc(TS(r.warn))}</span>`;
+}
+function selectObj(i, later) {
+  if (i < 0 || i >= items.length) return;
+  cur = i; mark(i);
+  clearTimeout(openTimer);
+  const o = items[i].o;
+  const go = async () => {
+    const tok = ++openTok;
+    curReq = {op: "oobject"};
+    const key = o.path || o.name || "#" + o.pid;
+    $("#right").innerHTML = head(key) + `<div class="busy">${T("번들 파일에서 여는 중")}</div>`;
+    bindHead(key);
+    const r = await post("oobject", {bundle: fileBundle.id, file: o.file, pid: o.pid});
+    if (tok === openTok) show(r, key, `${fileBundle.name} · #${o.pid}`);
+  };
+  later ? (openTimer = setTimeout(go, 250)) : go();
+}
+
+// ---------- 오른쪽: 열어 보기 ----------
+let curReq = null;
+async function openReq(req, key, label) {
+  const tok = ++openTok;
+  curReq = req;
+  $("#right").innerHTML = head(key, label) + `<div class="busy">${T("게임 안에서 여는 중 — 처음 여는 번들은 받아 오느라 오래 걸릴 수 있어요")}</div>`;
+  bindHead(key);
+  const r = await post("req", req);
+  if (tok === openTok) show(r, key, label);
+}
+function head(key, label) {
+  return `<div class="head">${label ? `<div class="lbl">${esc(lbl(label))}</div>` : ""}<h2>${esc(base(key))}</h2>
+    <div class="path mono"><span>${esc(key)}</span><button id="copy">${T("주소 복사")}</button></div></div>`;
+}
+function bindHead(key) {
+  $("#copy").onclick = async () => { await navigator.clipboard.writeText(key); $("#copy").textContent = T("복사했어요"); };
+}
+let zoom = localStorage.getItem("ab.zoom") || "fit", bg = localStorage.getItem("ab.bg") || "chk";
+async function show(r, key, label) {
+  let h = head(key, label);
+  if (!r.png && r.sprites && r.sprites.length) { r.png = r.sprites[0].png; r.size = r.sprites[0].size; } // 아틀라스: 첫 스프라이트를 크게
+  if (r.error) { $("#right").innerHTML = h + `<div class="empty err">${esc(TS(r.error))}</div>`; bindHead(key); return; }
+  if (r.png) {
+    h += `<div class="tool">
+      <span class="seg">${[["fit", T("맞춤")], ["1", "1:1"], ["2", T("2배")]].map(([v, n]) => `<button class="b${zoom === v ? " on" : ""}" data-z="${v}">${n}</button>`).join("")}</span>
+      <span class="seg">${[["chk", T("체크")], ["dark", T("검정")], ["light", T("흰색")]].map(([v, n]) => `<button class="b${bg === v ? " on" : ""}" data-bg="${v}">${n}</button>`).join("")}</span>
+      <span class="grow"></span><span class="note">${esc(r.size || "")}</span></div>
+      <div class="stage" id="stage"><img id="pic" src="file/${esc(r.png)}?${Date.now()}" alt=""></div>`;
+  }
+  const info = [[T("이름"), r.name], [T("형식"), r.type && short(r.type) + (r.type !== short(r.type) ? `  (${r.type})` : "")], [T("가로×세로"), r.size], [T("압축"), r.format], [T("더 보기"), TS(r.info)]].filter(x => x[1]);
+  if (info.length) h += `<dl class="info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  if (r.png) {
+    if (!mods) mods = (await api("mods")).mods || [];
+    const nm = (r.name || "asset").replace(/[^A-Za-z0-9_\-.]/g, "_");
+    h += `<div class="box"><div class="t">${T("모드 그림으로 꺼내기")}</div><div class="c">
+      ${mods.length ? `<select id="em">${mods.map(m => `<option>${esc(m)}</option>`).join("")}</select>
+      <input id="en" value="${esc(nm)}.png" size="26" spellcheck="false"><button class="b main" id="eb">${T("꺼내기")}</button>${curReq && curReq.op === "load" && /Sprite|Texture2D/.test(r.type || "") ? `<button class="b" id="ebr" title="${esc(T("원작 그림을 이 그림으로 바꿔요 — 꺼낸 파일을 고치고 게임을 다시 켜면 적용"))}">${T("바꿔치기용으로 꺼내기")}</button>` : ""}` : `<span class="err">${T("게임 모드 폴더에 모드가 없어요 — 사이트에서 모드를 만들고 동기화한 뒤 꺼낼 수 있어요")}</span>`}
+      <a class="b" id="dl" href="file/${esc(r.png)}" download="${esc(nm)}.png">${T("PNG 저장")}</a>
+      <span id="emsg" class="note">${esc(T("꺼내기는 <모드>/custom_sprites 에 들어가요."))}${/Sprite|Texture2D/.test(r.type || "") && curReq && curReq.op === "load" ? " " + esc(T("바꿔치기용은 <모드>/custom_replace/{0} 에 들어가고, 그 파일을 고치면 게임 안 원작 그림이 바로 바뀌어요.", key)) : ""} ${esc(T("내 게임에만 있고 사이트엔 안 올라가요."))}</span></div></div>`;
+  }
+  if (!mods) mods = (await api("mods")).mods || [];
+  const canRep = curReq && curReq.op === "load" && mods.length > 0;
+  const modSel = id => `<select id="${id}">${mods.map(m => `<option>${esc(m)}</option>`).join("")}</select>`;
+  const nm0 = (r.name || base(key).replace(/\.[^.]*$/, "") || "asset").replace(/[\\/:*?"<>|]/g, "_");
+  if (r.sprites && r.sprites.length) {
+    h += `<div class="box"><div class="t">${T("스프라이트 {0}개", r.sprites.length)} <span class="meta">${T("— 누르면 위에 크게 보이고, 그 그림을 저장·꺼내요")}</span></div>
+      <div class="c"><a class="b main" href="spritezip?${new URLSearchParams([["n", nm0 + "_sprites"], ...r.sprites.map(x => ["f", x.png + "|" + x.n])])}">${T("ZIP 으로 전부 저장")}</a><span class="note">${T("프리팹이 직접 쓰는 그림, 애니메이션이 바꿔 끼우는 그림, 같은 아틀라스에 든 그림을 모았어요.")}</span></div>
+      <div class="sps">${r.sprites.map((x, i) => `<div class="sp" data-sp="${i}" title="${esc(x.n)} · ${esc(x.size)}"><div class="pv"><img loading="lazy" alt="" src="file/${esc(x.png)}"></div><div class="cap">${esc(x.n)}</div></div>`).join("")}</div></div>`;
+  }
+  if (r.wav || r.wavError) h += `<div class="box"><div class="t">${T("소리")}</div><div class="c">${r.wav ? `<audio controls src="file/${esc(r.wav)}"></audio><a class="b" href="file/${esc(r.wav)}?n=${encodeURIComponent(nm0 + ".wav")}">${T("WAV 저장")}</a>` : `<span class="err">${esc(TS(r.wavError))}</span>`}</div></div>`;
+  if (r.obj || r.objError) h += `<div class="box"><div class="t">${T("3D 모델")}</div><div class="c">${r.obj ? `<span class="meta">${esc(TS(r.objInfo || ""))}</span><a class="b" href="file/${esc(r.obj)}?n=${encodeURIComponent(nm0 + ".obj")}">${T("OBJ 저장")}</a><span class="note">${T("점 위치·UV·면만 들어가요 (뼈대·재질은 빠져요). 블렌더에서 바로 열려요.")}</span>` : `<span class="err">${esc(TS(r.objError))}</span>`}</div></div>`;
+  if (r.spine) h += `<div class="box"><div class="t">${T("Spine 묶음")}</div><div class="c"><span class="meta mono">${esc((r.spineFiles || []).join("  "))}</span><a class="b main" href="spine/${esc(r.spine)}?n=${encodeURIComponent(nm0)}">${T("ZIP 저장")}</a><span class="note">${T("뼈대(skel/json) · 아틀라스 · 그림을 한 폴더에 모았어요. Spine 이나 스파인 뷰어로 열 수 있어요.")}</span></div></div>`;
+  else if (r.spineError) h += `<div class="box"><div class="t">${T("Spine 묶음")}</div><div class="c"><span class="err">${esc(TS(r.spineError))}</span></div></div>`;
+  if (r.raw) h += `<div class="box"><div class="t">${T("원본 파일")}</div><div class="c"><span class="meta">${T("{0}바이트", (r.rawSize || 0).toLocaleString())}</span><a class="b" href="file/${esc(r.raw)}?n=${encodeURIComponent(base(key).includes(".") ? base(key) : nm0 + ".bytes")}">${T("원본 저장")}</a>${canRep ? `${modSel("rm")}<button class="b" id="rawRep">${T("바꿔치기용으로 꺼내기")}</button><span class="note" id="rawMsg">${esc(T("<모드>/custom_replace/{0} 에 들어가요. 그 파일을 고치면 게임이 이 글 대신 그 내용을 읽어요.", key))}</span>` : ""}</div></div>`;
+  if (r.glb) h += `<div class="box"><div class="t">${T("3D 모델 (뼈대·재질 포함)")}</div><div class="c"><span class="meta">${esc(TS(r.glbInfo || ""))}</span><a class="b main" href="file/${esc(r.glb)}?n=${encodeURIComponent(nm0 + ".glb")}">${T("GLB 저장")}</a><span class="note">${T("블렌더에서 파일 → 가져오기 → glTF 로 열어요.")}</span></div></div>`;
+  if (r.comps && r.comps.length) {
+    h += `<div class="box comps"><div class="t">${T("컴포넌트 · 필드 값")} <span class="meta">${T("{0}개", r.comps.length)}</span></div><div class="c">
+      <div class="flt"><input id="cf" placeholder="${esc(T("필드·컴포넌트 이름이나 값으로 거르기"))}" spellcheck="false"><button class="b" id="cOpen">${T("모두 펼치기")}</button>${r.dump ? `<a class="b" href="file/${esc(r.dump)}?n=${encodeURIComponent(nm0 + ".json")}">${T("JSON 덤프")}</a>` : ""}</div>
+      ${canRep ? `<div class="flt"><span class="meta" style="align-self:center">${T("값을 누르면 고쳐요 · 저장할 모드")}</span>${modSel("fm")}<span class="note" id="fmsg" style="align-self:center">${esc(T("<모드>/custom_replace/{0}.fields.json 에 모아 두고, 게임이 2초 안에 바뀐 값을 씁니다", key))}</span></div>` : ""}
+      <div id="clist"></div></div></div>`;
+  } else if (r.compsError) h += `<div class="box"><div class="t">${T("컴포넌트")}</div><div class="c"><span class="err">${esc(TS(r.compsError))}</span></div></div>`;
+  if (r.tree) h += `<details class="box"><summary class="t" style="cursor:pointer">${T("안에 든 것 (나무 구조)")}</summary><pre>${esc(r.tree)}</pre></details>`;
+  if (r.text != null) h += `<div class="box"><div class="t">${T("글")}</div><pre>${esc(r.text)}</pre></div>`;
+  $("#right").innerHTML = h;
+  bindHead(key);
+  applyView();
+  if (r.comps && r.comps.length) comps(r.comps, canRep ? {key, go: /GameObject/.test(r.type || "")} : null);
+  if ($("#rawRep")) $("#rawRep").onclick = async () => {
+    const x = await post("export", {png: r.raw, mod: $("#rm").value, name: "raw", replace: key});
+    $("#rawMsg").className = x.ok ? "note ok" : "note err";
+    $("#rawMsg").textContent = x.ok ? T("꺼냈어요: {0} — 고치면 게임이 2초 안에 다시 읽어요", x.path) : TS(x.error);
+  };
+  document.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { zoom = b.dataset.z; localStorage.setItem("ab.zoom", zoom); applyView(); });
+  document.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => { bg = b.dataset.bg; localStorage.setItem("ab.bg", bg); applyView(); });
+  const tgt = {png: r.png};
+  document.querySelectorAll("[data-sp]").forEach(el => el.onclick = () => {
+    const x = r.sprites[+el.dataset.sp];
+    document.querySelectorAll(".sp.on").forEach(e => e.classList.remove("on"));
+    el.classList.add("on");
+    tgt.png = x.png;
+    const nm = x.n.replace(/[^A-Za-z0-9_\-.]/g, "_");
+    if ($("#pic")) { $("#pic").src = `file/${x.png}`; applyView(); }
+    if ($("#en")) $("#en").value = nm + ".png";
+    if ($("#dl")) { $("#dl").href = `file/${x.png}`; $("#dl").download = nm + ".png"; }
+    if ($("#ebr")) $("#ebr").style.display = "none"; // 바꿔치기는 주소록 이름이 있는 그림만
+    const n = document.querySelector(".tool .note"); if (n) n.textContent = `${x.n} · ${x.size}`;
+    $("#stage")?.scrollIntoView({block: "nearest", behavior: "smooth"});
+  });
+  const exp = async (replace) => {
+    const x = await post("export", {png: tgt.png, mod: $("#em").value, name: $("#en").value, replace: replace ? key : ""});
+    $("#emsg").className = x.ok ? "note ok" : "note err";
+    $("#emsg").textContent = !x.ok ? TS(x.error) : replace ? T("꺼냈어요: {0} — 이 파일을 고치고 게임을 다시 켜면 바뀌어요", x.path) : T("꺼냈어요: {0} — 게임에서 8 키로 다시 읽으세요", x.path);
+  };
+  if ($("#eb")) $("#eb").onclick = () => exp(false);
+  if ($("#ebr")) $("#ebr").onclick = () => exp(true);
+}
+// 컴포넌트 목록: 하나만 있으면 펼쳐 두고, 거르기 칸에 쓰면 맞는 필드만 남긴다
+function comps(list, edit) {
+  const draw = (f) => {
+    const w = f.toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = s => w.every(x => s.toLowerCase().includes(x));
+    const hl = s => { let o = esc(s); for (const x of w) o = o.replace(new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return o; };
+    let out = "", shown = 0;
+    for (const c of list) {
+      const head = c.type + " " + c.path;
+      const fs = w.length && !hit(head) ? c.fields.filter(x => hit(x.n + " " + x.t + " " + x.v)) : c.fields;
+      if (w.length && !fs.length && !hit(head)) continue;
+      shown++;
+      out += `<details class="comp"${list.length === 1 || (w.length && shown <= 20) ? " open" : ""}><summary><span class="ty">${hl(c.type)}</span><span class="pa mono">${hl(c.path)}</span><span class="meta" style="margin-left:auto">${c.fields.length}</span></summary>` +
+        (fs.length ? `<table>${fs.map(x => `<tr><td class="fn">${hl(x.n)}</td><td class="ft">${esc(x.t)}</td><td class="fv${edit && editable(x) ? " ed" : ""}" data-c="${list.indexOf(c)}" data-f="${esc(x.n)}">${hl(x.v)}</td></tr>`).join("")}</table>` : `<div class="note" style="padding:4px 12px 8px 32px">${T("필드 없음")}</div>`) + `</details>`;
+    }
+    $("#clist").innerHTML = out || `<div class="note" style="padding:10px 12px">${T("맞는 게 없어요")}</div>`;
+  };
+  draw("");
+  if (edit) $("#clist").onclick = e => {
+    const td = e.target.closest("td.ed");
+    if (!td || td.querySelector("input")) return;
+    const c = list[+td.dataset.c], f = c.fields.find(x => x.n === td.dataset.f);
+    const old = f.v.replace(/^"(.*)"$/s, "$1");
+    td.innerHTML = `<input value="${esc(old)}" spellcheck="false" style="width:100%">`;
+    const inp = td.querySelector("input");
+    inp.focus(); inp.select();
+    const done = async (save) => {
+      if (!save || inp.value === old) { td.innerHTML = esc(f.v); return; }
+      const num = /Int|Single|Double|Byte|Float|Half/i.test(f.t) && inp.value.trim() !== "" && !isNaN(+inp.value);
+      const value = /Boolean|Bool/i.test(f.t) ? /^(true|1)$/i.test(inp.value.trim()) : num ? +inp.value : inp.value;
+      const x = await post("setfield", {mod: $("#fm").value, key: edit.key, comp: edit.go ? `${c.path}|${c.type}` : "", field: f.n, value});
+      $("#fmsg").className = x.ok ? "note ok" : "note err";
+      $("#fmsg").textContent = x.ok ? T("{0} → {1} (게임에 2초 안에 적용, 결과는 위 바꿔치기 칸)", `${c.type}.${f.n} = ${JSON.stringify(value)}`, x.path) : TS(x.error);
+      if (x.ok) { f.v = typeof value === "string" && /String/.test(f.t) ? `"${value}"` : String(value); td.innerHTML = esc(f.v); td.classList.add("changed"); }
+    };
+    inp.onkeydown = ev => { if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); ev.stopPropagation(); };
+    inp.onblur = () => done(false);
+  };
+  let t; $("#cf").oninput = e => { clearTimeout(t); t = setTimeout(() => draw(e.target.value), 150); };
+  $("#cOpen").onclick = () => { const all = [...document.querySelectorAll(".comp")]; const open = all.some(d => !d.open); all.forEach(d => d.open = open); $("#cOpen").textContent = open ? T("모두 접기") : T("모두 펼치기"); };
+}
+
+// 바로 고칠 수 있는 값: 숫자·글·참거짓·열거형 (배열·구조체·다른 에셋 참조는 JSON 덤프로)
+function editable(x) {
+  return !/^[\[{(]|^없음/.test(x.v) && !/ \([A-Za-z0-9_]+\)$/.test(x.v) && !/^PPtr/.test(x.t);
+}
+
+function applyView() {
+  const st = $("#stage"), img = $("#pic");
+  if (!st) return;
+  st.className = `stage ${bg} ${zoom === "fit" ? "fit" : "px"}`;
+  const set = () => { img.style.width = zoom === "fit" ? "" : img.naturalWidth * +zoom + "px"; };
+  img.complete ? set() : (img.onload = set);
+  document.querySelectorAll("[data-z]").forEach(b => b.classList.toggle("on", b.dataset.z === zoom));
+  document.querySelectorAll("[data-bg]").forEach(b => b.classList.toggle("on", b.dataset.bg === bg));
+}
+
+// ---------- 보기 바꾸기 · 키보드 ----------
+function setView(v) {
+  view = v; localStorage.setItem("ab.view", v);
+  $("#vList").classList.toggle("on", v === "list");
+  $("#vGrid").classList.toggle("on", v === "grid");
+  if (mode === "keys" && items.length) render(0);
+}
+function cols() {
+  const t = document.querySelector("#list .tiles");
+  return t ? getComputedStyle(t).gridTemplateColumns.split(" ").length : 1;
+}
+document.addEventListener("keydown", e => {
+  const typing = e.target.matches("input,select");
+  if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); $("#q").select(); return; }
+  if (e.key === "Escape" && typing) { e.target.blur(); $("#list").focus(); return; }
+  if ((e.key === "g" || e.key === "G") && !typing && mode === "keys") { setView(view === "grid" ? "list" : "grid"); return; }
+  if (typing && e.key !== "ArrowDown") return;
+  if (typing) { e.target.blur(); $("#list").focus(); }
+  const grid = mode === "keys" && view === "grid";
+  const step = {ArrowDown: grid ? cols() : 1, ArrowUp: grid ? -cols() : -1, ArrowRight: grid ? 1 : 0, ArrowLeft: grid ? -1 : 0}[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const n = Math.max(0, Math.min(items.length - 1, cur < 0 ? 0 : cur + step));
+  if (mode === "keys") select(n, true);
+  else if (mode === "files") { if (fileBundle) selectObj(n, true); else { cur = n; mark(n); } }
+  else if (bundleName) selectBundle(n, true);
+});
+
+$("#q").oninput = () => search(false);
+$("#t").onchange = () => search(false);
+$("#refresh").onclick = () => search(true);
+$("#vList").onclick = () => setView("list");
+$("#vGrid").onclick = () => setView("grid");
+document.querySelectorAll(".quick button").forEach(b => b.onclick = () => { $("#q").value = b.dataset.q; $("#t").value = ""; search(false); });
+$("#back").onclick = () => mode === "files" ? files() : bundles();
+$("#fq").oninput = () => { clearTimeout(timer); timer = setTimeout(drawFiles, 150); };
+$("#fhave").onchange = () => drawFiles();
+$("#fopen").onclick = async () => {
+  const r = await post("oopen", {path: $("#fpath").value});
+  if (r.error) { $("#count").innerHTML = `<span class="err">${esc(TS(r.error))}</span>`; return; }
+  fileList = null; await files(); openFile(r.id, $("#fpath").value.split(/[\\/]/).pop());
+};
+const tabs = m => { mode = m; for (const [id, mm] of [["#tKeys", "keys"], ["#tBundles", "bundles"], ["#tFiles", "files"]]) $(id).className = m === mm ? "on" : "";
+  $("#keysBar").style.display = m === "keys" ? "" : "none"; $("#filesBar").style.display = m === "files" ? "" : "none"; $("#crumb").style.display = "none"; $("#back").textContent = T("열린 번들"); };
+$("#tFiles").onclick = () => { tabs("files"); thumbs.reset(); files(); };
+$("#tKeys").onclick = () => { tabs("keys"); search(false); };
+$("#tBundles").onclick = () => { tabs("bundles"); thumbs.reset(); bundles(); };
+loadLocale().then(() => {
+  applyStatic();
+  $("#right").innerHTML = intro();
+  status(); setInterval(status, 5000);
+  { const q0 = new URLSearchParams(location.search).get("q"); if (q0) $("#q").value = q0; }
+  setView(view);
+  search(false);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- 끝난 이벤트 되살리기 (옛 빌드 에셋 목록 · 운전석 목록 칸 · 노드 지도). old_catalog · old_subchapters 가 있는 사람에게만 연결 프로그램이 깔아 준다 -->
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <PlatformTarget>x64</PlatformTarget>
+        <TargetFramework>net6.0</TargetFramework>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+        <OutputPath>.\Release</OutputPath>
+        <DebugType>none</DebugType>
+        <AssemblyName>LetheOldEvents</AssemblyName>
+        <Nullable>disable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <NoWarn>1701;1702;CS0618</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="$(LimbusCompanyFolder)BepInEx/core/*.dll"><Private>false</Private></Reference>
+        <Reference Include="$(LimbusCompanyFolder)BepInEx/interop/*.dll"><Private>false</Private></Reference>
+        <Reference Include="$(LimbusCompanyFolder)BepInEx/plugins/Lethe.dll"><Private>false</Private></Reference>
+    </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "animation.json (스프라이트 모션)",
+  "type": "object",
+  "properties": {
+    "duration": { "type": "number", "minimum": 0, "description": "모션 전체 길이(초)" },
+    "ppu": { "type": "number", "exclusiveMinimum": 0, "default": 200, "description": "1 월드 단위당 픽셀. 절반으로 하면 모든 프레임이 두 배 커짐. 기본 200 (200x400 PNG = 캐릭터 한 명 크기)" },
+    "filter": { "type": "string", "enum": ["point", "bilinear"], "description": "\"point\" 면 도트풍으로 선명하게, 그 외는 부드럽게" },
+    "frames": {
+      "type": "array",
+      "description": "프레임 목록. 다음 프레임의 t 까지 그대로 보임(보간 없음)",
+      "items": {
+        "type": "object",
+        "required": ["t", "sprite"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0, "description": "이 프레임이 나타나는 시각(초)" },
+          "sprite": { "type": "string", "description": "같은 폴더의 PNG 파일 이름" },
+          "offset": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[x, y] 월드 단위 밀기. [0, 0.2] 는 땅에서 0.2 띄움" },
+          "scale": { "type": "number", "default": 1, "description": "이 프레임 크기 배율" }
+        }
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t", "file"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0, "description": "소리가 나는 시각(초)" },
+          "file": { "type": "string", "description": "같은 폴더의 .wav / .ogg" },
+          "clipIn": { "type": "number", "minimum": 0, "description": "소리 파일 앞부분을 이만큼 건너뜀(초)" },
+          "duration": { "type": "number", "minimum": 0, "description": "이만큼만 재생(초). 없으면 끝까지" }
+        }
+      }
+    }
+  }
+}

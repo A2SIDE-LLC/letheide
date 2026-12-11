@@ -1,0 +1,19 @@
+dist/
+node_modules/
+research/
+server/webdist/
+testlethe/
+testsite
+# Game resources and private experiments
+ref/
+vfx-studio/
+server-rs/
+share/
+plugin/old/
+# Build output
+server/letheide
+web/tsconfig.tsbuildinfo
+link/*.dll
+plugin*/*/bin/
+plugin*/*/obj/
+plugin*/*/Release/

@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "appearance.json (새 외형)",
+  "type": "object",
+  "properties": {
+    "base": { "type": "string", "description": "바탕으로 삼을 기존 외형 ID. 키·무게·크기를 물려받음. 없으면 10101_YiSang_BaseAppearance" }
+  }
+}

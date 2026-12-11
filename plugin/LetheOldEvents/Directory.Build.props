@@ -1,0 +1,6 @@
+<Project>
+  <!-- Game folder with BepInEx and Lethe installed. Set LIMBUS_DIR or pass -p:LimbusCompanyFolder=... -->
+  <PropertyGroup>
+    <LimbusCompanyFolder Condition="'$(LimbusCompanyFolder)' == ''">$(LIMBUS_DIR)/</LimbusCompanyFolder>
+  </PropertyGroup>
+</Project>

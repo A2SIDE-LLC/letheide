@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <PlatformTarget>x64</PlatformTarget>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+        <TargetFramework>net6.0-windows</TargetFramework>
+        <OutputPath>.\Release</OutputPath>
+        <DebugType>none</DebugType>
+        <AssemblyName>MotionsFlair</AssemblyName>
+        <LangVersion>latest</LangVersion>
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="$(LimbusCompanyFolder)\BepInEx\core\*.dll">
+            <HintPath>%(Identity)</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="$(LimbusCompanyFolder)\BepInEx\interop\*.dll">
+            <HintPath>%(Identity)</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="$(LimbusCompanyFolder)\BepInEx\plugins\Lethe.dll">
+            <HintPath>%(Identity)</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="$(LimbusCompanyFolder)\BepInEx\plugins\motions.dll">
+            <HintPath>%(Identity)</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+</Project>
