@@ -195,6 +195,6 @@ brand/    로고
 ---
 
 <p align="center">
-  <sub>개발</sub><br>
+  <sub>Developed by</sub><br>
   <a href="https://a2side.com"><img src="brand/a2side.png" alt="A2SIDE" width="200"></a>
 </p>
