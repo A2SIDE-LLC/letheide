@@ -137,3 +137,10 @@ brand/    logo
 
 - Lethe documentation: https://docs.lethelc.site
 - LEAGUE-OF-NINE/motions (MIT): motion rules from `Motions/*.cs` and `schema/schema.json` (`third_party/motions/LICENSE`)
+
+---
+
+<p align="center">
+  <sub>Developed by</sub><br>
+  <a href="https://a2side.com"><img src="brand/a2side.png" alt="A2SIDE" width="200"></a>
+</p>

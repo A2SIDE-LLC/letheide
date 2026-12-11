@@ -191,3 +191,10 @@ brand/    로고
 - 연결 예외: 게임, BepInEx, Lethe, Motions, Unity 와 연결해서 돌리는 건 허락해요. 그쪽 소스까지 공개할 필요는 없어요.
 - Lethe IDE 이름과 로고(`brand/`)는 AGPL 대상이 아니에요. A2SIDE LLC 가 모든 권리를 가져요. 고친 판을 배포할 때는 다른 이름과 로고를 써야 해요.
 - 원작 상표와 관계는 [NOTICE.md](NOTICE.md) 를 보세요.
+
+---
+
+<p align="center">
+  <sub>개발</sub><br>
+  <a href="https://a2side.com"><img src="brand/a2side.png" alt="A2SIDE" width="200"></a>
+</p>
